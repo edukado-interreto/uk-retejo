@@ -56,8 +56,8 @@ const name = ({ component, props }) => `${component.name ?? component.__name} ($
 // Known bugs, the error message of the server is lost:
 // - TextInput.vue and SelectInput.vue read `formErrors.value[field.valueName]` (undefined)
 //   instead of `formErrors.value[props.fieldName]`
-// - DateInput.vue and TimeInput.vue compute `error` but bind `:feedback="help"`
-const LOSES_ERROR_MESSAGE = [TextInput, SelectInput, DateInput, TimeInput]
+// - TimeInput.vue computes `error` but binds `:feedback="help"`
+const LOSES_ERROR_MESSAGE = [TextInput, SelectInput, TimeInput]
 const INPUT = "input, textarea, .n-base-selection, .n-checkbox"
 const DISABLED = "input[disabled], textarea[disabled], .n-base-selection--disabled, .n-checkbox--disabled"
 

@@ -40,6 +40,7 @@
             <n-date-picker
               v-model:formatted-value="birthDate"
               id="birthDate"
+              :is-date-disabled="(ts) => ts > Date.now()"
               type="date"
               value-format="yyyy-MM-dd"
               :disabled="!!form.naskigxdato"

@@ -1,5 +1,5 @@
 <template>
-  <n-form-item :label="label" :required="isRequired" :path="fieldName" :feedback="help">
+  <n-form-item :label="label" :required="isRequired" :path="fieldName" :feedback="feedback">
     <n-date-picker
       v-model:formatted-value="fieldValue"
       :id="fieldName"
@@ -14,101 +14,84 @@
   </n-form-item>
 </template>
 
-<script>
-import { mapGetters } from 'vuex';
+<script setup>
+import { computed, inject } from 'vue';
+import { useStore } from 'vuex';
 
-export default {
-  name: 'DateInput',
-  props: {
-    modelValue: String,
-    fieldName: String,
-    type: {
-      type: String,
-      default: 'text',
-    },
-    required: {
-      type: Boolean,
-      default: false,
-    },
-    clearable: {
-      type: Boolean,
-      default: false,
-    },
-    help: {
-      type: String,
-      default: null,
-    },
-    placeholder: {
-      type: String,
-      default: null,
-    },
-    min: {
-      type: String,
-      default: null,
-    },
-    max: {
-      type: String,
-      default: null,
-    },
+const props = defineProps({
+  modelValue: String,
+  fieldName: String,
+  required: {
+    type: Boolean,
+    default: false,
   },
-  inject: ['formErrors'],
-  computed: {
-    ...mapGetters(['fields', 'editMode']),
-    fieldValue: {
-      get() {
-        if (this.modelValue === '') {
-          return null;
-        }
-        return this.modelValue;
-      },
-      set(value) {
-        this.$emit('update:modelValue', value);
-      },
-    },
-    field() {
-      return this.fields[this.fieldName];
-    },
-    isRequired() {
-      return (
-        this.required ||
-        ('validation_rules' in this.field && Object.values(this.field.validation_rules).includes('required'))
-      );
-    },
-    isEditable() {
-      return !this.editMode || this.field.editable !== false;
-    },
-    label() {
-      return this.field.label;
-    },
-    hasError() {
-      return this.fieldName in this.formErrors.value;
-    },
-    error() {
-      return this.hasError ? this.formErrors.value[this.fieldName] : '';
-    },
+  clearable: {
+    type: Boolean,
+    default: false,
   },
-  methods: {
-    dateDisabled(ts) {
-      let maxDate;
-      if (this.max === 'now') {
-        maxDate = new Date();
-      } else if (this.max === null) {
-        maxDate = new Date('2999-12-31T00:00:00.000');
-      } else {
-        maxDate = new Date(this.max + 'T00:00:00.000');
-      }
+  help: {
+    type: String,
+    default: null,
+  },
+  placeholder: {
+    type: String,
+    default: null,
+  },
+  min: {
+    type: String,
+    default: null,
+  },
+  max: {
+    type: String,
+    default: null,
+  },
+});
 
-      let minDate;
-      if (this.min === 'now') {
-        minDate = new Date();
-      } else if (this.min === null) {
-        minDate = new Date('0001-01-01T00:00:00.000');
-      } else {
-        minDate = new Date(this.min + 'T00:00:00.000');
-      }
-      const date = new Date(ts);
-      return date.getTime() < minDate.getTime() || date.getTime() > maxDate.getTime();
-    },
+const emit = defineEmits(['update:modelValue']);
+
+const store = useStore();
+const fields = computed(() => store.getters.fields);
+const editMode = computed(() => store.getters.editMode);
+
+const field = computed(() => fields.value[props.fieldName]);
+const isRequired = computed(
+  () =>
+    props.required ||
+    ('validation_rules' in field.value && Object.values(field.value.validation_rules).includes('required')),
+);
+const isEditable = computed(() => !editMode.value || field.value.editable !== false);
+const label = computed(() => field.value.label);
+
+const formErrors = inject('formErrors');
+const hasError = computed(() => props.fieldName in formErrors.value);
+const error = computed(() => (hasError.value ? formErrors.value[props.fieldName] : ''));
+const feedback = computed(() => (hasError.value ? error.value : props.help));
+
+function boundToDate(bound, fallback) {
+  if (bound === 'now') {
+    return new Date();
+  }
+  if (bound === null) {
+    return new Date(fallback);
+  }
+  return new Date(bound + 'T00:00:00.000');
+}
+
+function dateDisabled(ts) {
+  const minDate = boundToDate(props.min, '0001-01-01T00:00:00.000');
+  const maxDate = boundToDate(props.max, '2999-12-31T00:00:00.000');
+  return ts < minDate.getTime() || ts > maxDate.getTime();
+}
+
+const fieldValue = computed({
+  get() {
+    return props.modelValue === '' ? null : props.modelValue;
   },
-};
+  set(value) {
+    if (value && dateDisabled(new Date(value + 'T00:00:00.000').getTime())) {
+      return;
+    }
+    emit('update:modelValue', value);
+  },
+});
 </script>

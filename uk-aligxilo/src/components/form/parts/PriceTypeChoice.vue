@@ -37,12 +37,10 @@
           </n-gi>
           <n-gi span="0 s:6">{{ info.description }}</n-gi>
           <n-gi span="0 s:1" :class="{ price: true, disabled: membership === false }">
-            <strong>{{ info.priceM }}</strong
-            >&nbsp;€
+            <strong>{{ info.priceM }}</strong>&nbsp;€
           </n-gi>
           <n-gi span="0 s:1" :class="{ price: true, disabled: membership === true }">
-            <strong>{{ info.priceNM }}</strong
-            >&nbsp;€
+            <strong>{{ info.priceNM }}</strong>&nbsp;€
           </n-gi>
           <n-gi span="1 s:0"
             ><strong>{{ info.price }}</strong
@@ -74,7 +72,7 @@
           <n-gi
             v-else-if="
               ((key === 'junulo' && form.kotizo === 'junulo') || (key === 'infano' && form.kotizo === 'infano')) &&
-              (form.birthday === null || form.birthday === '') &&
+              (form.naskigxdato === null || form.naskigxdato === '') &&
               showBirthDateWarning
             "
             span="3 s:10"
@@ -130,10 +128,10 @@ const field = computed(() => fields.value[props.fieldName]);
 const isEditable = computed(() => !editMode.value || field.value.editable !== false);
 
 const showYouth = computed(() =>
-  isYouth(form.value.birthday, props.showPersonalData, props.memberAgeGroup, formOptions.value),
+  isYouth(form.value.naskigxdato, props.showPersonalData, props.memberAgeGroup, formOptions.value),
 );
 const showChild = computed(() =>
-  isChild(form.value.birthday, props.showPersonalData, props.memberAgeGroup, formOptions.value),
+  isChild(form.value.naskigxdato, props.showPersonalData, props.memberAgeGroup, formOptions.value),
 );
 
 const cxefaligxintoError = computed(() => {
