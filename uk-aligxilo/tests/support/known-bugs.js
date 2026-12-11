@@ -13,10 +13,3 @@ export function expectBookingWarnings() {
     "FormTripsTrip.vue declares `trip: Array` but receives a trip object",
   )
 }
-
-export function expectUndeclaredMembershipCategory() {
-  expectConsole(
-    /Property "countryMembershipCategoryFromDB" was accessed during render but is not defined/,
-    "MainForm.vue assigns countryMembershipCategoryFromDB but does not declare it in data()",
-  )
-}

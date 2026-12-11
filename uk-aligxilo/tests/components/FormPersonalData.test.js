@@ -6,7 +6,6 @@ import MainForm from "@/components/MainForm.vue"
 import Registration from "@/embedded/Registration.vue"
 import store from "@/store.js"
 import { fixtures } from "../support/api.js"
-import { expectUndeclaredMembershipCategory } from "../support/known-bugs.js"
 import { mountApp, settle } from "../support/mount.js"
 
 async function mountPersonalData() {
@@ -56,7 +55,6 @@ describe("FormPersonalData", () => {
   })
 
   it("shows a short card for a known member, and the form again on request", async () => {
-    expectUndeclaredMembershipCategory()
     const { form, vm } = await mountPersonalData()
     vm.ueaCodeValid = true
     vm.showPersonalData = false
@@ -71,7 +69,6 @@ describe("FormPersonalData", () => {
   })
 
   it("still asks for what UEA does not know about a known member", async () => {
-    expectUndeclaredMembershipCategory()
     const { form, vm } = await mountPersonalData()
     vm.ueaCodeValid = true
     vm.showPersonalData = false
@@ -82,7 +79,6 @@ describe("FormPersonalData", () => {
   })
 
   it("only asks for the missing field when one is missing", async () => {
-    expectUndeclaredMembershipCategory()
     const { form, vm } = await mountPersonalData()
     vm.ueaCodeValid = true
     vm.showPersonalData = false

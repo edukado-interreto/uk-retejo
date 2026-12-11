@@ -12,7 +12,7 @@
       {{ formToSend.retadreso ? formToSend.retadreso : 'via retpoŝtadreso' }}.
     </p>
     <p style="text-align: center">
-      <n-button @click="$router.go()" type="primary" size="large">Redakti la mendon</n-button>
+      <n-button @click="reloadPage" type="primary" size="large">Redakti la mendon</n-button>
     </p>
   </n-alert>
   <n-alert
@@ -29,7 +29,7 @@
       {{ formToSend.retadreso ? formToSend.retadreso : 'via retpoŝtadreso' }}.
     </p>
     <p style="text-align: center">
-      <n-button @click="$router.go()" type="primary" size="large">Aligi plian personon</n-button>
+      <n-button @click="reloadPage" type="primary" size="large">Aligi plian personon</n-button>
     </p>
   </n-alert>
 
@@ -182,6 +182,7 @@ export default {
       missingFields: [], // When fetching a member by UEA code: empty fields
       memberAgeGroup: null,
       countryCategoryFromDB: null,
+      countryMembershipCategoryFromDB: null,
       discount: 0,
       specialCategory: null,
 
@@ -523,6 +524,9 @@ export default {
     },
   },
   methods: {
+    reloadPage() {
+      window.location.reload();
+    },
     submitForm(event) {
       event.preventDefault();
     },

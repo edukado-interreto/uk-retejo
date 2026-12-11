@@ -1,5 +1,5 @@
 // Behaviour of the registration form, checked through structure and state, never copy
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 
 import FormBooking from "@/components/form/parts/FormBooking.vue"
 import FormPayment from "@/components/form/parts/FormPayment.vue"
@@ -120,9 +120,8 @@ describe("MainForm (registration)", () => {
     expect(requests.map((r) => r.url)).toEqual(["/loaddata"])
     expect(document.querySelector(".n-message-container")).not.toBeNull()
   })
-  // Known bug: the button of the success message calls `$router.go()`, but the embedded
-  // apps have no vue-router. Replace `it.fails` by `it` once fixed.
-  it.fails("success message button works", async () => {
+  it("success message button reloads the page", async () => {
+    const reload = vi.spyOn(window.location, "reload").mockImplementation(() => {})
     const errors = []
     const { form, vm } = await mountForm({ global: { config: { errorHandler: (e) => errors.push(e) } } })
     vm.success = true
@@ -131,5 +130,7 @@ describe("MainForm (registration)", () => {
     expect(form.find("form").exists()).toBe(false)
     await form.find("#successAlert button").trigger("click")
     expect(errors).toEqual([])
+    expect(reload).toHaveBeenCalledOnce()
+    reload.mockRestore()
   })
 })

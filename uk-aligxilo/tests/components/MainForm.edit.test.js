@@ -38,8 +38,8 @@ describe("MainForm (edit mode)", () => {
     expect(form.props("defaultData").komento).toBe(fixtures.registration.registration.komento)
   })
 
-  // Known bug, see MainForm.registration.test.js
-  it.fails("success message button works", async () => {
+  it("success message button reloads the page", async () => {
+    const reload = vi.spyOn(window.location, "reload").mockImplementation(() => {})
     const errors = []
     const { form } = await mountEdit({ global: { config: { errorHandler: (e) => errors.push(e) } } })
     form.vm.success = true
@@ -47,5 +47,7 @@ describe("MainForm (edit mode)", () => {
     expect(form.find("#successAlert").exists()).toBe(true)
     await form.find("#successAlert button").trigger("click")
     expect(errors).toEqual([])
+    expect(reload).toHaveBeenCalledOnce()
+    reload.mockRestore()
   })
 })
